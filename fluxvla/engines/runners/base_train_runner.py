@@ -969,6 +969,12 @@ class BaseTrainRunner(ABC):
                 if self._should_save_epoch_checkpoint():
                     self._save_and_sync()
 
+        # 末段不在存档网格上时补存一次（与 _run_step_based 对齐）。
+        # 条件用 % 判定而非 current_epoch == max_epochs，resume 场景同样生效；
+        # save_epoch_interval=1 时恒为 False，不会重复保存。
+        if self.current_epoch % self.save_epoch_interval != 0:
+            self._save_and_sync()
+
         return self._get_checkpoint_path()
 
     def _get_steps_per_epoch(self, vla_dataset) -> Optional[int]:
