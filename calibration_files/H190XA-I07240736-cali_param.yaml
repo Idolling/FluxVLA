@@ -1,0 +1,21 @@
+# 前向相机 H190XA-I07240736 内参（Kannala-Brandt 鱼眼，OpenCV cv2.fisheye 口径）  测试机前向
+# 来源：H190XA-I07240736.txt（type=fisheye, imageWidth=1920, imageHeight=1080）
+# 标定分辨率 1920x1080，配套使用时 undistort_calib_width/height 必须写 1920/1080。
+# 畸变模型：r_d = theta * (1 + k1*theta^2 + k2*theta^4 + k3*theta^6 + k4*theta^8)
+D:
+- - 0.0927949292
+- - -0.0062425267
+- - -0.0123899997
+- - 0.0029179662
+K:
+- - 516.3703484258
+  - 0.0
+  - 956.8776956452
+- - 0.0
+  - 516.3964565622
+  - 542.5359473575
+- - 0.0
+  - 0.0
+  - 1.0
+# 标定文件里的 RMS_MEAN（仅作记录，load_calibration 不读取）
+RMS: 0.0080
