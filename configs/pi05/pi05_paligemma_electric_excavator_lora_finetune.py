@@ -149,7 +149,7 @@ model = dict(
 inference_model = model.copy()
 inference_model.update(
     type='PI05FlowMatchingRTCInference',
-    num_views=2,                 # ★ head + wrist + side
+    num_views=3,                 # ★ head + wrist + side
     triton_max_prompt_len=48,    # prompt 文本 ~15 token + state 4 维离散化，48 够；
                                  # 换更长的 prompt 必须同步调大（超长会 copy 越界报错）
     num_steps=10,                # 去噪步数；调小到 8 可再省 ~20% 推理时间
@@ -307,8 +307,8 @@ runner = dict(
 #   'pick up the water and place it on the left table'
 inference = dict(
     ckpt_path=  # noqa: E251
-    'work_dirs/exc_1031_sticker/checkpoints/'
-    'step-010000-epoch-004-loss=0.0040.safetensors',
+    'work_dirs/exc_1130/checkpoints/'
+    'step-006246-epoch-002-loss=0.0054.safetensors',
     dataset=dict(
         type='ExcavatorPrivateInferenceDataset',   # PrivateInferenceDataset + last_raw_state
         img_keys=['cam_head', 'cam_wrist', 'cam_side'],        # 顺序须与 themis.transport.image_keys 一致

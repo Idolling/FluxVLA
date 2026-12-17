@@ -214,6 +214,16 @@ def create_server(
     vla.eval()
     vla.to(torch_device)
 
+    # ---- 固定推理噪声（种子固定 → 每段推理用同一张初始噪声） ----
+    FIXED_NOISE_SEED = 21
+    NOISE_SCALE = 0.5          # 1.0=原幅度；12-14 消融建议 0.5（抖动 -53%，目标更准）
+    _noise_h = int(getattr(vla, 'n_action_steps', 20))
+    _noise_d = int(getattr(vla, 'max_action_dim', 32))
+    _g = torch.Generator(device=torch_device).manual_seed(FIXED_NOISE_SEED)
+    _FIXED_NOISE = torch.randn(1, _noise_h, _noise_d, generator=_g,
+                            device=torch_device, dtype=torch.float32) * NOISE_SCALE
+
+
     # ---- RTC（Real-Time Chunking）状态 ----
     # prev_actions 保存上一次返回给客户端的 chunk（归一化空间，未经反归一化），
     # 下一次请求按客户端上报的已执行步数切出未执行后缀作为前缀。
@@ -292,7 +302,7 @@ def create_server(
                     batch['rtc_config'] = dict(
                         rtc_cfg, enabled=True, method=rtc_method)
                     prefix_used = span
-            actions = vla.predict_action(**batch)
+            actions = vla.predict_action(**batch, fixed_noise=_FIXED_NOISE.clone())
             if rtc_enabled:
                 rtc_state['prev_actions'] = actions.detach().clone()
                 rtc_state['prefix_total'] += prefix_used
