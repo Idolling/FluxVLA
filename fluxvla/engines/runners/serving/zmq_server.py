@@ -215,7 +215,7 @@ def create_server(
     vla.to(torch_device)
 
     # ---- 固定推理噪声（种子固定 → 每段推理用同一张初始噪声） ----
-    FIXED_NOISE_SEED = 21
+    FIXED_NOISE_SEED = 21  
     NOISE_SCALE = 0.5          # 1.0=原幅度；12-14 消融建议 0.5（抖动 -53%，目标更准）
     _noise_h = int(getattr(vla, 'n_action_steps', 20))
     _noise_d = int(getattr(vla, 'max_action_dim', 32))
@@ -302,7 +302,7 @@ def create_server(
                     batch['rtc_config'] = dict(
                         rtc_cfg, enabled=True, method=rtc_method)
                     prefix_used = span
-            actions = vla.predict_action(**batch, fixed_noise=_FIXED_NOISE.clone())
+            actions = vla.predict_action(**batch, noise=_FIXED_NOISE.clone())  # 固定 noise seed
             if rtc_enabled:
                 rtc_state['prev_actions'] = actions.detach().clone()
                 rtc_state['prefix_total'] += prefix_used

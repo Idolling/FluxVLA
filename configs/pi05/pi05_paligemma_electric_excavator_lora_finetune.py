@@ -167,7 +167,7 @@ inference_model.update(
 
 train_dataloader = dict(
     per_device_batch_size=2,  # 8
-    per_device_num_workers=4,
+    per_device_num_workers=16,
     dataset=dict(
         type='DistributedBalancedRepeatingDataset',  # DistributedRepeatingDataset
         # sampling_weights=[3.0, 1.0],
@@ -190,7 +190,7 @@ train_dataloader = dict(
                 type='ParquetDataset',
                 data_root_path=  # noqa: E251
                 [
-                    '/home/zmc/work/electric_excavator_datasets/lerobot1025',  # noqa: E501
+                    '/home/zmc/work/electric_excavator_datasets/lerobot1130_20_truncate',  # noqa: E501
                     # '/home/zmc/work/electric_excavator_datasets/lerobot1025_white',  # noqa: E501
                 ],
                 action_key='actions',            # ★ 复数
@@ -203,7 +203,7 @@ train_dataloader = dict(
                         ],
                         video_keys=['observation.images.head',
                                  'observation.images.wrist',
-                                #  'observation.images.side'
+                                 'observation.images.side'
                                  ],       # ★ 你的两个相机
                         name_mappings={
                             'observation.state': ['states'],
@@ -236,8 +236,9 @@ train_dataloader = dict(
                         width=224,
                         backend='pil'),
                     dict(type='SimpleNormalizeImages'),
-                    dict(type='OpenPIImageAugment', base_camera_indices=(), brightness=0.35),  #没固定视角写成base_camera_indices=()
+                    dict(type='OpenPIImageAugment', base_camera_indices=()),  #没固定视角写成base_camera_indices=()
                     # base_camera_indices=(0, )
+                    # brightness=0.35
                 ],
                 action_window_size=20,
                 window_start_idx=0,
@@ -246,13 +247,13 @@ train_dataloader = dict(
 
 runner = dict(
     type='DDPTrainRunner',
-    max_epochs=4,        # ★★ 必须显式写
+    max_epochs=6,        # ★★ 必须显式写
     max_steps=None,  # 20_000
     # 8 samples/GPU x 4 GPUs x 2 accumulation steps = global batch 64.
     seed=42,
     optimizer=dict(
         type='AdamW',
-        lr=3e-6,  # 2.5e-5
+        lr=2.5e-5,  # 2.5e-5
         betas=(0.9, 0.95),
         eps=1e-8,
         weight_decay=1e-10,
@@ -271,9 +272,9 @@ runner = dict(
     lr_scheduler=dict(
         type='linear-warmup+cosine-decay',
         schedule_style='openpi',
-        warmup_steps=633,  # 1000
-        decay_steps=21092,  # 30000
-        min_lr=1e-6),  # 2.5e-6
+        warmup_steps=640,  # 1000
+        decay_steps=21330,  # 30000
+        min_lr=2.5e-6),  # 2.5e-6
     tokenizer=dict(
         type='PretrainedTokenizer',
         model_path=  # noqa: E251
