@@ -138,13 +138,19 @@ model = dict(
     ori_action_dim=4,                        # ★ 7 -> 4
     # Supervise all padded model dimensions, as in OpenPI.
     loss_action_dim=32,                      # ★ 与 UR3 同（也对 padding 维监督）；想只监督 4 维就写 4
+    rtc_training_config=dict(
+        enabled=True,
+        max_delay=7,
+        distribution='exponential',  # 'exponential' (recommended) or 'uniform'
+        temperature=8.0,  # only used for 'exponential'; larger = flatter 
+        #  temperature=1.0
+    )
 )
 
 # ── 推理模型：kernel 后端（Triton 融合算子 + 单张 CUDA Graph + bf16 静态 buffer）──
 # 只换 VLA 类与各子模块的 *Inference 变体：后者是原类的子类，只多一个
 # materialize_weights()（把 HF 权重重排成 kernel 布局），forward 完全不变，
 # 所以 ckpt 可以原样 load_state_dict；其余结构/维度沿用 model 段。
-# ⚠ 该后端只支持 RTC prefix（guidance 会 NotImplementedError）；
 #   形状固定：num_views / n_action_steps / num_steps / triton_max_prompt_len 定了就不能变。
 inference_model = model.copy()
 inference_model.update(
@@ -398,6 +404,6 @@ themis = dict(
 # 旧客户端不上报时自动退化为同步 chunk 推理（行为与改造前完全一致）。
 rtc = dict(
     enabled=True,
-    method='guidance',   # 软约束：pin 前 rtc_prefix_len 步 + 重叠区按权重拉回
-    lam=1.0,             # 每步拉回比例，必须 1.0（<1 会被模型自身推力顶穿）
+    method='prefix',   # 软约束：pin 前 rtc_prefix_len 步 + 重叠区按权重拉回
+    # lam=1.0,             # 每步拉回比例，必须 1.0（<1 会被模型自身推力顶穿）
 )
